@@ -1,19 +1,45 @@
-- name: generate-breakout-game-from-github-contribution-graph
-  # You may pin to the exact commit or the version.
-  # uses: cyprieng/github-breakout@60c43dca3a1361fbc9fb9bb533b5193296345c4f
-  uses: cyprieng/github-breakout@v1
-  with: 
-    # Github username
-    github_username: yr1103 
-    # Github token used to fetch the contributions. Default to the action token if empty.
-    github_token: # optional, default is ${{ github.token }}
-    # Ghost bricks for days without contribution
-    enable_ghost_bricks: # optional
-    # Output path for SVGs
-    output_path: # optional
-    # Paddle color
-    paddle_color: # optional
-    # Ball color
-    ball_color: # optional
-    # Bricks colors
-    bricks_colors: # optional
+
+name: Generate GitHub Breakout
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  generate-svg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Breakout SVG
+        uses: cyprieng/github-breakout@v1
+        with:
+          github_username: yr1103
+
+      - name: Move generated SVGs
+        run: |
+          mkdir -p /tmp/breakout-images
+          mv output/light.svg /tmp/breakout-images/breakout-light.svg
+          mv output/dark.svg /tmp/breakout-images/breakout-dark.svg
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Publish SVGs
+        run: |
+          git checkout --orphan github-breakout
+          git rm -rf .
+          mkdir -p images
+          mv /tmp/breakout-images/* images/
+          git add images
+          git commit -m "Update GitHub Breakout SVG"
+          git push --force origin github-breakout
