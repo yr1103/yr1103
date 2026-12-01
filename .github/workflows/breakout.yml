@@ -1,0 +1,19 @@
+- name: generate-breakout-game-from-github-contribution-graph
+  # You may pin to the exact commit or the version.
+  # uses: cyprieng/github-breakout@60c43dca3a1361fbc9fb9bb533b5193296345c4f
+  uses: cyprieng/github-breakout@v1
+  with: yr1103
+    # Github username
+    github_username: yr1103 
+    # Github token used to fetch the contributions. Default to the action token if empty.
+    github_token: # optional, default is ${{ github.token }}
+    # Ghost bricks for days without contribution
+    enable_ghost_bricks: # optional
+    # Output path for SVGs
+    output_path: # optional
+    # Paddle color
+    paddle_color: # optional
+    # Ball color
+    ball_color: # optional
+    # Bricks colors
+    bricks_colors: # optional
